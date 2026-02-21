@@ -8,6 +8,13 @@ import {
   OneToMany,
 } from 'typeorm';
 
+export enum UserRole {
+  USER = 'user',
+  MODERATOR = 'moderator',
+  ADMIN = 'admin',
+  SUPER_ADMIN = 'super_admin',
+}
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -30,6 +37,9 @@ export class User {
 
   @Column({ default: true })
   isActive!: boolean;
+
+  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
+  role!: UserRole;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
