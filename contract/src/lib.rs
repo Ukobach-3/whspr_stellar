@@ -6,11 +6,18 @@ pub mod users;
 pub mod error;
 
 use rooms::rooms::RoomManager;
-use soroban_sdk::{contract, contractimpl, Address, Env, Map, String};
-use types::{Room, RoomType, UserProfile};
+use soroban_sdk::{contract, contractimpl, contractevent, Address, Env, Map, String, symbol_short};
+use types::{Room, RoomType, UserProfile, ClaimWindowConfig, DataKey};
 use users::users::UserManager;
 use crate::error::{Error};
 
+#[contractevent]
+#[derive(Clone, Debug)]
+pub struct ClaimConfigUpdated {
+    pub admin: Address,
+    pub old_config: ClaimWindowConfig,
+    pub new_config: ClaimWindowConfig,
+}
 
 #[contract]
 pub struct WhsprContract;
