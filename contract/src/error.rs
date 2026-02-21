@@ -20,6 +20,8 @@ pub enum Error {
     OnlyRoomCreatorCanUpdate = 14,
     OnlyRoomCreatorCanDeactivate = 15,
     StorageError = 16,
+    AdminNotAuthorized = 17,
+    InvalidClaimValidityLedgers = 18,
 }
 
 pub fn handle_error(env: &Env, error: Error) -> ! {

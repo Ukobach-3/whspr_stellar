@@ -82,6 +82,13 @@ pub struct Room {
     pub created_at: u64,
 }
 
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ClaimWindowConfig {
+    pub is_enabled: bool,
+    pub claim_validity_ledgers: u32,
+}
+
 #[derive(Clone)]
 #[contracttype]
 pub enum DataKey {
@@ -89,6 +96,8 @@ pub enum DataKey {
     Room(u128),
     RoomNames,  // Global set of taken room names
     NextRoomId, // Counter for generating unique room IDs
+    Admin,      // Admin address
+    ClaimWindowConfig, // Claim window configuration
 }
 
 #[cfg(test)]
