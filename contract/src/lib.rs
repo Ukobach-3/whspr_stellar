@@ -80,6 +80,58 @@ impl WhsprContract {
     pub fn deactivate_room(env: Env, creator: Address, room_id: u128) -> Result<bool, Error>  {
         RoomManager::deactivate_room(&env, creator, room_id)
     }
+
+    // Claim Window Configuration Functions
+    pub fn set_claim_window_config(env: Env, admin: Address, config: ClaimWindowConfig) -> Result<(), Error> {
+        admin.require_auth();
+
+        // Validate that admin is authorized
+        let admin_key = DataKey::Admin;
+        let stored_admin: Option<Address> = env.storage().persistent().get(&admin_key);
+        
+        // If admin is set, only the stored admin can update config
+        // If admin is not set yet, allow the first caller to set it and update config
+        if let Some(stored_admin_addr) = stored_admin {
+            if admin != stored_admin_addr {
+                return Err(Error::AdminNotAuthorized);
+            }
+        } else {
+            // First time setting up - store the admin
+            env.storage().persistent().set(&admin_key, &admin);
+        }
+
+        // Validate claim_validity_ledgers
+        if config.claim_validity_ledgers == 0 || config.claim_validity_ledgers >= 1_000_000 {
+            return Err(Error::InvalidClaimValidityLedgers);
+        }
+
+        // Get old config or create default
+        let config_key = DataKey::ClaimWindowConfig;
+        let old_config: ClaimWindowConfig = env.storage().persistent().get(&config_key).unwrap_or(ClaimWindowConfig {
+            is_enabled: false,
+            claim_validity_ledgers: 0,
+        });
+
+        // Store new config
+        env.storage().persistent().set(&config_key, &config);
+
+        // Emit event with old and new configs
+        env.events().publish(
+            (symbol_short!("claim_cfg_upd"),),
+            (admin.clone(), old_config, config.clone()),
+        );
+
+        Ok(())
+    }
+
+    pub fn get_claim_window_config(env: Env) -> Result<ClaimWindowConfig, Error> {
+        let config_key = DataKey::ClaimWindowConfig;
+        let config: ClaimWindowConfig = env.storage().persistent().get(&config_key).unwrap_or(ClaimWindowConfig {
+            is_enabled: false,
+            claim_validity_ledgers: 0,
+        });
+        Ok(config)
+    }
 }
 
 #[cfg(test)]
